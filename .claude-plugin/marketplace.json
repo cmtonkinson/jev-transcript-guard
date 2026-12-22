@@ -1,0 +1,5 @@
+{
+  "name": "jev-transcript-guard",
+  "owner": { "name": "chris" },
+  "plugins": [{ "name": "jev-transcript-guard", "source": "./" }]
+}

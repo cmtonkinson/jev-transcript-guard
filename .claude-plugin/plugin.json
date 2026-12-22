@@ -1,0 +1,5 @@
+{
+  "name": "jev-transcript-guard",
+  "version": "0.2.0",
+  "description": "Repairs transcripts optim-jev's compacter damaged, so a resumed session does not fail with duplicate server_tool_use ids"
+}
