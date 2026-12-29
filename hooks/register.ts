@@ -6,7 +6,15 @@ const AFTER_COMPACT_MS = 3_000
 const AFTER_TURN_MS = 500
 const DUPLICATE_IDS_ERROR = '`server_tool_use` ids must be unique'
 
+const TAIL = 'import sys; f = open(sys.argv[1], "rb"); f.seek(max(0, f.seek(0, 2) - 16384)); sys.stdout.buffer.write(f.read())'
+
 type Repaired = { changed: boolean }
+
+/** On Windows `python3` is the Microsoft Store stub; a drive letter marks Windows. */
+async function python($: EngineInterface): Promise<string> {
+  const { CLAUDE_PLUGIN_ROOT } = await $.process.hookEnv()
+  return /^[A-Za-z]:/.test(CLAUDE_PLUGIN_ROOT ?? '') ? 'python' : 'python3'
+}
 
 /** Runs scripts/jev-repair.py in place on the main transcript; a no-op on a healthy one. */
 async function repair($: EngineInterface, why: string, timeoutMs = 30_000): Promise<Repaired | undefined> {
@@ -14,7 +22,7 @@ async function repair($: EngineInterface, why: string, timeoutMs = 30_000): Prom
   if (!transcriptPath) return undefined
   const { CLAUDE_PLUGIN_ROOT } = await $.process.hookEnv()
   const script = `${CLAUDE_PLUGIN_ROOT}/scripts/jev-repair.py`
-  const run = await $.process.run(['python3', '-I', script, '--in-place', transcriptPath], { timeoutMs })
+  const run = await $.process.run([await python($), '-I', script, '--in-place', transcriptPath], { timeoutMs })
   if (run.exitCode !== 0) {
     $.ui.log(`jev-transcript-guard: repair after ${why} failed: ${run.stderr.trim()}`)
     return undefined
@@ -28,7 +36,7 @@ async function repair($: EngineInterface, why: string, timeoutMs = 30_000): Prom
 async function endedOnDuplicateIds($: EngineInterface): Promise<boolean> {
   const { transcriptPath } = await $.session.info()
   if (!transcriptPath) return false
-  const tail = await $.process.run(['tail', '-c', '16384', transcriptPath])
+  const tail = await $.process.run([await python($), '-I', '-c', TAIL, transcriptPath])
   return tail.stdout.includes(DUPLICATE_IDS_ERROR)
 }
 
