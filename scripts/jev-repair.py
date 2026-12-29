@@ -121,12 +121,12 @@ def main(argv):
         new_text = '\n'.join(out + ([tail] if tail else []))
         if in_place:
             shutil.copy2(src, src + '.bak-jev-repair')
-            with open(dst, 'r+', encoding='utf-8') as f:
+            with open(dst, 'r+', encoding='utf-8', newline='\n') as f:
                 f.seek(0)
                 f.write(new_text)
                 f.truncate()
         else:
-            with open(dst, 'w', encoding='utf-8') as f:
+            with open(dst, 'w', encoding='utf-8', newline='\n') as f:
                 f.write(new_text)
     print(json.dumps({'changed': changed, **counts}))
 

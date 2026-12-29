@@ -93,6 +93,12 @@ class RepairTest(unittest.TestCase):
         self.assertEqual(records[-1]['uuid'], 'k5')
         self.assertNotIn('k2', [r.get('uuid') for r in records])
 
+    def test_keeps_lf_line_endings(self):
+        write(self.path, DAMAGED)
+        run('--in-place', self.path)
+        with open(self.path, 'rb') as f:
+            self.assertNotIn(b'\r\n', f.read())
+
     def test_keeps_a_partly_written_last_line(self):
         write(self.path, DAMAGED, tail='{"type":"assistant","uu')
         run('--in-place', self.path)
